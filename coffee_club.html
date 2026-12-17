@@ -115,6 +115,7 @@
     padding: 2px 8px; border-radius: 10px; border: 1px solid;
   }
   .process-natural    { color: #6b3d12; background: rgba(200,146,58,0.12); border-color: rgba(200,146,58,0.4); }
+  .process-flavoured  { color: #4a3a30; background: rgba(120,100,90,0.10); border-color: rgba(120,100,90,0.35); }
   .process-washed     { color: #1a4a5e; background: rgba(100,175,210,0.12); border-color: rgba(100,175,210,0.4); }
 
   footer { text-align:center; padding:20px 0 40px; font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:rgba(74,46,30,.38); }
@@ -197,7 +198,7 @@
 </header>
 
 <div class="stats-bar">
-  <div class="stat"><div class="stat-val">9</div><div class="stat-lbl">Tastings</div></div>
+  <div class="stat"><div class="stat-val">10</div><div class="stat-lbl">Tastings</div></div>
   <div class="stat"><div class="stat-val">5</div><div class="stat-lbl">Countries</div></div>
   <div class="stat"><div class="stat-val" id="avg-val">—</div><div class="stat-lbl">Avg Score</div></div>
   <div class="stat"><div class="stat-val" id="best-val" style="font-size:15px;line-height:1.2">—</div><div class="stat-lbl">Top Pick</div></div>
@@ -324,11 +325,13 @@ const COFFEES = [
   { id:7, shop:"Coffee Collective", name:"Mulugeta Washed",          origin:"Sidama, Ethiopia",      bean:"Arabica",                      process:"Washed",            notes:"Elegant, clean — stone fruit, citrus blossom, bergamot",    info:"Washed (wet) processing removes fruit influence, highlighting the bean's intrinsic character. Cherries sorted by hand, fermented ~24 hours, washed, then dried on raised African beds. Expect brightness and clarity, not fruit-bomb sweetness.", rating:7.22, lat: 6.75, lon: 38.30 },
   { id:8, shop:"Bean Bros",         name:"Las Brisas Pink Bourbon",  origin:"Huila, Colombia",       bean:"Arabica (Pink Bourbon)",       process:"Washed",            notes:"TBD — add your tasting notes",                              info:"Grown by Brayan Smith on Finca Las Brisas in Pitalito, Huila, at high altitude. Pink Bourbon — also called Variedad Rosado — is prized for its natural sweetness, vibrant acidity, and floral complexity. Cherries are hand-sorted and floated before washed processing. Sourced via Cofinet, a specialist Colombian green coffee exporter.", rating:7.17, lat: 1.85, lon:-76.05 },
   { id:9, shop:"Komma Kaffe",       name:"El Tempixque",             origin:"Antigua, Guatemala",    bean:"Arabica (Bourbon & Caturra)",  process:"Washed",            notes:"TBD — add your tasting notes",                              info:"Grown by the Falla Family on Finca El Tempixque in San Miguel Dueñas, in the Antigua valley of Sacatepéquez, at ~1,500 m. The family has grown coffee in Antigua since 1890; the El Tempixque plot was acquired in 1962 and named after the tempisque tree at its gate. Surrounded by the Agua, Fuego and Acatenango volcanoes, whose rich volcanic soil shapes the cup. Washed and sun-dried; described by the roaster as balanced and full-bodied.", rating:7.00, lat: 14.52, lon:-90.79 },
+  { id:10, shop:"Te og Kaffespecialisten", name:"Julekaffe (Christmas blend)", origin:"No single origin · pinned at Copenhagen", bean:"Flavoured blend, whole beans", process:"Flavoured blend", notes:"Chocolate, vanilla, hazelnut", info:"A flavoured Christmas coffee from Te og Kaffespecialisten, bought via Løvegården (225 g, whole beans). The beans are roasted and then given chocolate, vanilla and hazelnut aroma. It is a blend with no single country, farm or processing method, so the pin marks where the club tasted it, Copenhagen, not a growing region.", rating:null, lat: 55.68, lon: 12.57 },
 ];
 
 // ── STATS ─────────────────────────────────
-const avg  = COFFEES.reduce((s,c)=>s+c.rating,0)/COFFEES.length;
-const best = COFFEES.reduce((a,b)=>a.rating>b.rating?a:b);
+const RATED = COFFEES.filter(c=>c.rating>0);
+const avg  = RATED.reduce((s,c)=>s+c.rating,0)/RATED.length;
+const best = RATED.reduce((a,b)=>a.rating>b.rating?a:b);
 document.getElementById('avg-val').textContent  = avg.toFixed(2)+' / 10';
 document.getElementById('best-val').textContent = best.name;
 
@@ -343,7 +346,7 @@ COFFEES.forEach(c=>{
     <div class="card-meta"><span class="process-tag process-${c.process.split(' ')[0].toLowerCase()}">${c.process}</span></div>
     <div class="card-footer">
       <div class="card-notes">${c.notes}</div>
-      <div class="badge ${c.rating>=7?'high':''}">${c.rating.toFixed(2)}</div>
+      <div class="badge ${c.rating>=7?'high':''}">${c.rating>0?c.rating.toFixed(2):'–'}</div>
     </div>`;
   d.addEventListener('click',()=>openModal(c.id));
   grid.appendChild(d);
@@ -470,8 +473,8 @@ function openModal(id){
     <div class="modal-name">${c.name}</div>
     <div class="modal-origin">${c.origin}</div>
     <div class="rating-box">
-      <div><div class="rating-big">${c.rating.toFixed(2)}</div><div class="rating-label">out of 10</div></div>
-      <div>${starsHTML(c.rating)}<div class="verdict">${v}</div></div>
+      <div><div class="rating-big">${c.rating>0?c.rating.toFixed(2):'–'}</div><div class="rating-label">${c.rating>0?'out of 10':'not yet rated'}</div></div>
+      <div>${c.rating>0?starsHTML(c.rating)+'<div class="verdict">'+v+'</div>':'<div class="verdict">No rating recorded yet.</div>'}</div>
     </div>
     <div class="field"><div class="field-label">Processing</div><div class="field-value"><span class="process-tag process-${c.process.split(' ')[0].toLowerCase()}">${c.process}</span></div></div>
     <div class="divider"></div>
